@@ -3,7 +3,9 @@
 #include <drogon/HttpRequest.h>
 #include <drogon/HttpResponse.h>
 #include <drogon/HttpViewData.h>
+#include <iterator>
 #include <sodium.h>
+#include <sodium/crypto_pwhash.h>
 
 static HttpResponsePtr render(const char *view, const char *error){
     HttpViewData data;
@@ -19,6 +21,47 @@ void AuthCtrl::registerPage(const HttpRequestPtr &req, Callback &&cb){
     cb(render("registerPage", ""));
 }
 
+void AuthCtrl::login(const HttpRequestPtr &req, Callback &&cb){
+    std::string email = req -> getParameter("email");
+    std::string pw = req -> getParameter("password");
+    char hash[crypto_pwhash_STRBYTES];
+    int id;
+
+if (!user_find(email.c_str(), &id, hash, std::size(hash)) ||
+    crypto_pwhash_str_verify(hash, pw.c_str(), pw.size()) != 0) {
+
+    cb(render("loginPage", "Invalid email or password"));
+    return;
+}
+
+req->session()->insert("user_id", id);
+cb(HttpResponse::newRedirectionResponse("/dashboard"));
+}
+
+void AuthCtrl::doRegister(const HttpRequestPtr &req, Callback &&cb)
+{
+    std::string email = req->getParameter("email");
+    std::string pw = req->getParameter("password");
+    char hash[crypto_pwhash_STRBYTES];
+
+    if (email.empty() || pw.size() < 8) {
+        cb(render("RegisterPage", "Email required, password min 8 characters."));
+        return;
+    }
+
+    if (crypto_pwhash_str(hash, pw.c_str(), pw.size(),
+                          crypto_pwhash_OPSLIMIT_INTERACTIVE,
+                          crypto_pwhash_MEMLIMIT_INTERACTIVE) != 0) {
+        cb(render("RegisterPage", "Error, try again"));
+        return;
+    }
+
+    if (user_create(email.c_str(), hash) != 0) {
+        cb(render("RegisterPage", "Email already registered."));
+        return;
+    }
+    cb(HttpResponse::newRedirectionResponse("/login"));
+}
 
 
 void AuthCtrl::logout(const HttpRequestPtr &req, Callback &&cb){
