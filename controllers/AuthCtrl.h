@@ -5,7 +5,7 @@
 #include <drogon/HttpRequest.h>
 #include <drogon/HttpResponse.h>
 #include <functional>
-
+#include "../filters/AuthFilter.h"
 using namespace drogon;
 
 typedef std::function<void(const HttpResponsePtr &)> Callback;
