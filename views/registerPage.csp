@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register – Fitness Tracker</title>
+</head>
+<body>
+  <main>
+    <h1>Register</h1>
+    <%c++ if (!@@.get<std::string>("error").empty()) { %>
+      <p role="alert">[[error]]</p>
+    <%c++ } %>
+    <form method="post" action="/register">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" required autocomplete="username">
+      <label for="password">Password (min 8 characters)</label>
+      <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password">
+      <button type="submit">Create account</button>
+    </form>
+    <p>Already registered? <a href="/login">Log in</a></p>
+  </main>
+</body>
+</html>
