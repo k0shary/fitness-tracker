@@ -4,21 +4,39 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Register – Fitness Tracker</title>
+  <link rel="stylesheet" href="/auth.css">
 </head>
-<body>
+<body class="register-page">
   <main>
-    <h1>Register</h1>
-    <%c++ if (!@@.get<std::string>("error").empty()) { %>
-      <p role="alert">[[error]]</p>
-    <%c++ } %>
-    <form method="post" action="/register">
-      <label for="email">Email</label>
-      <input id="email" name="email" type="email" required autocomplete="username">
-      <label for="password">Password (min 8 characters)</label>
-      <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password">
-      <button type="submit">Create account</button>
-    </form>
-    <p>Already registered? <a href="/login">Log in</a></p>
+    <div class="front-text">
+      <h1 class="front-text-header">Fitness Tracker</h1>
+      <p class="front-text-text">Log your workouts and track your progress.</p>
+    </div>
+
+    <section class="input-group">
+      <h2 class="title">Register</h2>
+      <%c++ if (!@@.get<std::string>("error").empty()) { %>
+        <p role="alert">[[error]]</p>
+      <%c++ } %>
+      <form method="post" action="/register">
+        <input id="register-username" name="username" type="text"
+         placeholder="Username"
+         aria-label="Username"
+         required autocomplete="username">
+
+        <input id="login-username" name="email" type="email"
+        placeholder="Email"
+        aria-label="Email"
+        required autocomplete="username">
+
+        <input id="login-password" name="password" type="password"
+        placeholder="Password (min 8 characters)"
+        aria-label="Password" required minlength="8" autocomplete="new-password">
+        <button class="sign-in" type="submit">Sign up</button>
+      </form>
+
+      <p class="login-options"><a href="/">Already have an account? Log in</a></p>
+    </section>
   </main>
 </body>
 </html>

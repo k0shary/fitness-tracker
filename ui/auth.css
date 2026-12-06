@@ -15,7 +15,9 @@ body {
   font-family: "Inter", sans-serif;
   letter-spacing: -0.01em;
 }
-
+body.register-page {
+  background-image: url("/media/fit2.jpg");
+}
 .input-group {
   transform: translateX(90px);
   padding: 0 10px;
@@ -31,7 +33,8 @@ body {
   font-weight: 300;
 }
 #login-username,
-#login-password {
+#login-password,
+#register-username{
   width: 100%;
   box-sizing: border-box;
   margin-right: 10px;
