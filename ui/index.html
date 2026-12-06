@@ -1,1 +1,47 @@
-<h1>Hello Drogon!</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fitness Tracker</title>
+  <link rel="stylesheet" href="/auth.css">
+</head>
+<body>
+  <main>
+    <div class="front-text">
+      <h1 class="front-text-header">Fitness Tracker</h1>
+      <p class="front-text-text">Log your workouts and track your progress.</p>
+    </div>
+
+    <section class="input-group">
+      <h2 class="title">Log in</h2>
+      <form method="post" action="/login">
+        <input id="login-username" name="email" type="email" placeholder="Email"
+               aria-label="Email" required autocomplete="username">
+        <input id="login-password" name="password" type="password" placeholder="Password"
+               aria-label="Password" required autocomplete="current-password">
+        <div class="login-options">
+          <label class="remember"><input type="checkbox" name="remember"> Remember me</label>
+          <p class="Forget"><a href="#">Forgot password?</a></p>
+        </div>
+        <button class="sign-in" type="submit">Log in</button>
+      </form>
+    </section>
+
+    <section class="new-group">
+      <h2 class="title"><em><b>First time?</b></em></h2>
+      <!-- <a class="sign-up" href="/register"> -->
+        <!-- <input id="sign-up-username" name="username" type="text" placeholder="Username" -->
+        <!--        aria-label="Username" autocomplete="nickname"> -->
+        <!-- <input id="sign-up-email" name="email" type="email" placeholder="Email" -->
+        <!--        aria-label="Email" required autocomplete="username"> -->
+        <!-- <input id="sign-up-password" name="password" type="password" placeholder="Password" -->
+        <!--        aria-label="Password" required minlength="8" autocomplete="new-password"> -->
+<button class="sign-up" type="button" onclick="window.location.href='/register'">
+  Sign up
+</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
