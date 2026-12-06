@@ -40,10 +40,15 @@ cb(HttpResponse::newRedirectionResponse("/dashboard"));
 
 void AuthCtrl::doRegister(const HttpRequestPtr &req, Callback &&cb)
 {
+    std::string username= req->getParameter("username");
     std::string email = req->getParameter("email");
     std::string pw = req->getParameter("password");
     char hash[crypto_pwhash_STRBYTES];
 
+    if (username.empty() || email.empty() ||  pw.size() < 8) {
+        cb(render("RegisterPage", "username and email required, password min 8 characters."));
+        return;
+    }
     if (email.empty() || pw.size() < 8) {
         cb(render("RegisterPage", "Email required, password min 8 characters."));
         return;
@@ -56,8 +61,8 @@ void AuthCtrl::doRegister(const HttpRequestPtr &req, Callback &&cb)
         return;
     }
 
-    if (user_create(email.c_str(), hash) != 0) {
-        cb(render("RegisterPage", "Email already registered."));
+    if (user_create(username.c_str(),email.c_str(), hash) != 0) {
+        cb(render("RegisterPage", "username or email already registered."));
         return;
     }
     cb(HttpResponse::newRedirectionResponse("/login"));
