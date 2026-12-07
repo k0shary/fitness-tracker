@@ -4,10 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fitness Tracker</title>
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/app.css">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
   <header>
     <nav aria-label="Main">
       <a href="/dashboard">Dashboard</a>
@@ -16,4 +15,4 @@
       <form method="post" action="/logout"><button type="submit">Log out</button></form>
     </nav>
   </header>
-  <main id="main">
+  <main>

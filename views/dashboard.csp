@@ -1,20 +1,16 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dashboard – Fitness Tracker</title>
-</head>
-<body>
-  <header>
-    <nav aria-label="Main">
-      <a href="/exercises">Exercises</a>
-      <form method="post" action="/logout"><button type="submit">Log out</button></form>
-    </nav>
-  </header>
-  <main>
-    <h1>Dashboard</h1>
-    <p>Welcome back.</p>
-  </main>
-</body>
-</html>
+<%view header %>
+<h1>Dashboard</h1>
+<p>Welcome back. What are we lifting today?</p>
+<div class="grid">
+  <article class="card">
+    <h2>Log sets</h2>
+    <p>Record today's workout.</p>
+    <p><a href="/workouts">Open workouts</a></p>
+  </article>
+  <article class="card">
+    <h2>Exercises</h2>
+    <p>Browse the catalogue by muscle group.</p>
+    <p><a href="/exercises">Open exercises</a></p>
+  </article>
+</div>
+<%view footer %>

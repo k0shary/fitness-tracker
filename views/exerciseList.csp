@@ -2,39 +2,19 @@
 #include "db/exercises.h"
 #include <vector>
 %>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Exercises – Fitness Tracker</title>
-</head>
-<body>
-  <main>
-    <h1>Exercises</h1>
-    <table>
-      <caption>Available exercises</caption>
-      <thead>
-        <tr>
-          <th scope="col">Name</th>
-          <th scope="col">Muscle group</th>
-          <th scope="col">Description</th>
-        </tr>
-      </thead>
-      <tbody>
-      <%c++
-        std::vector<Exercise> v = @@.get<std::vector<Exercise>>("exercises");
-        for (size_t i = 0; i < v.size(); i++) {
-      %>
-        <tr>
-          <td>{% v[i].name %}</td>
-          <td>{% v[i].muscle_group %}</td>
-          <td>{% v[i].description %}</td>
-        </tr>
-      <%c++ } %>
-      </tbody>
-    </table>
-    <p><a href="/dashboard">Back to dashboard</a></p>
-  </main>
-</body>
-</html>
+<%view header %>
+<h1>Exercises</h1>
+<div class="grid">
+<%c++
+  std::vector<Exercise> v = @@.get<std::vector<Exercise>>("exercises");
+  for (size_t i = 0; i < v.size(); i++) {
+%>
+  <article class="card">
+    <h2>{% v[i].name %}</h2>
+    <p class="tag">{% v[i].muscle_group %}</p>
+    <p>{% v[i].description %}</p>
+    <p><a href="/workouts?exercise={% v[i].id %}">Log this exercise</a></p>
+  </article>
+<%c++ } %>
+</div>
+<%view footer %>

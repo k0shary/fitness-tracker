@@ -1,0 +1,63 @@
+html, body { margin: 0; }
+
+body {
+  min-height: 100vh;
+  background: #F3F4F6;
+  color: #111;
+  font-family: "Inter", sans-serif;
+  letter-spacing: -0.01em;
+}
+
+header {
+  background: linear-gradient(to bottom, #FFFFFF, #E7E6E4, #D7F4F5);
+  border-bottom: 1px solid #E7E6E4;
+}
+nav, main, footer { max-width: 60rem; margin: 0 auto; padding: 0.75rem 1rem; }
+nav { display: flex; align-items: center; gap: 1rem; }
+nav form { margin-left: auto; }
+nav a { color: #111; font-weight: 500; }
+
+h1 { font-weight: 300; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  padding: 0 1rem 0.5rem;
+  background: linear-gradient(to bottom, #FFFFFF, #E7E6E4, #D7F4F5);
+  border: 1px solid #E7E6E4;
+  border-bottom-color: #F7F7F6;
+  border-radius: 4px;
+}
+.card h2 { font-size: 20px; font-weight: 300; }
+.card a { color: #0B5CAD; }
+
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid #999;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.form-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
+label { display: block; font-size: 14px; }
+input, select { padding: 5px; }
+
+button {
+  padding: 5px 12px;
+  background: linear-gradient(90deg, #4DDCFE 0%, #1295FD 100%);
+  font-weight: 500;
+  cursor: pointer;
+}
+button.danger { background: linear-gradient(90deg, #FEC4C4 0%, #FD6A6A 100%); }
+
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { padding: 6px 8px; border: 1px solid #ccc; text-align: left; }
+tbody tr:hover { background: #D7F4F5; }
+
+:focus-visible { outline: 3px solid #111; outline-offset: 2px; }
+footer { color: #555; font-size: 14px; }
