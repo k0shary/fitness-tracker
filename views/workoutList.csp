@@ -1,7 +1,8 @@
-<%c++
+<%inc
 #include "../db/exercises.h"
 #include <vector>
 %>
+
 <%view header %>
 <h1>Workouts</h1>
 

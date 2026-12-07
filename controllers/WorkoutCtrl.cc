@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <vector>
 #include <time.h>
+#include <iostream>
 
 void WorkoutCtrl::list(const HttpRequestPtr &req, Callback &&cb)
 {
@@ -11,6 +12,8 @@ void WorkoutCtrl::list(const HttpRequestPtr &req, Callback &&cb)
     Exercise ex[100];
     WorkoutRow rows[500];
     int ne = exercise_list(ex, 100);
+    std::cout << "number of exercises: " << ne <<std::endl;
+
     int nr = workout_list(user_id, rows, 500);
 
     char today[16];
@@ -23,6 +26,8 @@ void WorkoutCtrl::list(const HttpRequestPtr &req, Callback &&cb)
     data.insert("rows", std::vector<WorkoutRow>(rows, rows + nr));
     data.insert("today", std::string(today));
     data.insert("selected", selected);
+    std::cout << "Exercises inserted: " << ne << std::endl;
+    std::cout << "Selected inserted: " << selected << std::endl;
     cb(HttpResponse::newHttpViewResponse("workoutList", data));
 }
 
