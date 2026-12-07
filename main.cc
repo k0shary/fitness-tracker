@@ -22,7 +22,7 @@ int main(void)
         .addListener("0.0.0.0", 8080)
         .setDocumentRoot(UI_DIR)
         .enableSession(7200)
-        .setHomePage("index.html")
+        // .setHomePage("index.html")
         .run();
 
     return 0;

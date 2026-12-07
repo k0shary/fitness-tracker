@@ -46,23 +46,18 @@ void AuthCtrl::doRegister(const HttpRequestPtr &req, Callback &&cb)
     char hash[crypto_pwhash_STRBYTES];
 
     if (username.empty() || email.empty() ||  pw.size() < 8) {
-        cb(render("RegisterPage", "username and email required, password min 8 characters."));
+        cb(render("registerPage", "username and email required, password min 8 characters."));
         return;
     }
-    if (email.empty() || pw.size() < 8) {
-        cb(render("RegisterPage", "Email required, password min 8 characters."));
-        return;
-    }
-
     if (crypto_pwhash_str(hash, pw.c_str(), pw.size(),
                           crypto_pwhash_OPSLIMIT_INTERACTIVE,
                           crypto_pwhash_MEMLIMIT_INTERACTIVE) != 0) {
-        cb(render("RegisterPage", "Error, try again"));
+        cb(render("registerPage", "Error, try again"));
         return;
     }
 
     if (user_create(username.c_str(),email.c_str(), hash) != 0) {
-        cb(render("RegisterPage", "username or email already registered."));
+        cb(render("registerPage", "username or email already registered."));
         return;
     }
     cb(HttpResponse::newRedirectionResponse("/login"));
