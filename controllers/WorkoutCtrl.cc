@@ -1,0 +1,41 @@
+#include "WorkoutCtrl.h"
+#include "../db/workouts.h"
+#include "../db/exercises.h"
+#include <stdlib.h>
+#include <vector>
+
+void WorkoutCtrl::list(const HttpRequestPtr &req, Callback &&cb)
+{
+    int user_id = req->session()->get<int>("user_id");
+    Exercise ex[100];
+    WorkoutRow rows[500];
+    int ne = exercise_list(ex, 100);
+    int nr = workout_list(user_id, rows, 500);
+
+    HttpViewData data;
+    data.insert("exercises", std::vector<Exercise>(ex, ex + ne));
+    data.insert("rows", std::vector<WorkoutRow>(rows, rows + nr));
+    cb(HttpResponse::newHttpViewResponse("workoutList", data));
+}
+
+void WorkoutCtrl::add(const HttpRequestPtr &req, Callback &&cb)
+{
+    int user_id = req->session()->get<int>("user_id");
+    std::string date = req->getParameter("date");
+    int exercise_id = atoi(req->getParameter("exercise_id").c_str());
+    int reps = atoi(req->getParameter("reps").c_str());
+    double weight = atof(req->getParameter("weight").c_str());
+
+    if (date.size() == 10 && exercise_id > 0 && reps > 0 && weight >= 0)
+        workout_add_set(user_id, date.c_str(), exercise_id, reps, weight);
+    cb(HttpResponse::newRedirectionResponse("/workouts"));
+}
+
+void WorkoutCtrl::remove(const HttpRequestPtr &req, Callback &&cb)
+{
+    int user_id = req->session()->get<int>("user_id");
+    int set_id = atoi(req->getParameter("set_id").c_str());
+
+    workout_delete_set(user_id, set_id);
+    cb(HttpResponse::newRedirectionResponse("/workouts"));
+}

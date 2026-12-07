@@ -1,0 +1,67 @@
+<%inc
+#include "db/exercises.h"
+#include "db/workouts.h"
+#include <vector>
+%>
+<%view header %>
+<h1>Workouts</h1>
+
+<section aria-labelledby="log-title">
+  <h2 id="log-title">Log a set</h2>
+  <form method="post" action="/workouts">
+    <label for="date">Date</label>
+    <input id="date" name="date" type="date" required>
+
+    <label for="exercise">Exercise</label>
+    <select id="exercise" name="exercise_id" required>
+    <%c++
+      std::vector<Exercise> ex = @@.get<std::vector<Exercise>>("exercises");
+      for (size_t i = 0; i < ex.size(); i++) {
+    %>
+      <option value="{% ex[i].id %}">{% ex[i].name %}</option>
+    <%c++ } %>
+    </select>
+
+    <label for="reps">Reps</label>
+    <input id="reps" name="reps" type="number" min="1" required>
+
+    <label for="weight">Weight (kg)</label>
+    <input id="weight" name="weight" type="number" min="0" step="0.5" required>
+
+    <button type="submit">Add set</button>
+  </form>
+</section>
+
+<section aria-labelledby="history-title">
+  <h2 id="history-title">History</h2>
+  <table>
+    <caption>Your logged sets</caption>
+    <thead>
+      <tr>
+        <th scope="col">Date</th><th scope="col">Exercise</th>
+        <th scope="col">Reps</th><th scope="col">Weight (kg)</th>
+        <th scope="col">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+    <%c++
+      std::vector<WorkoutRow> rows = @@.get<std::vector<WorkoutRow>>("rows");
+      for (size_t i = 0; i < rows.size(); i++) {
+    %>
+      <tr>
+        <td>{% rows[i].date %}</td>
+        <td>{% rows[i].exercise %}</td>
+        <td>{% rows[i].reps %}</td>
+        <td>{% rows[i].weight %}</td>
+        <td>
+          <form method="post" action="/workouts/delete">
+            <input type="hidden" name="set_id" value="{% rows[i].set_id %}">
+            <button type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+    <%c++ } %>
+    </tbody>
+  </table>
+</section>
+<%view footer %>
