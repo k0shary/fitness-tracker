@@ -1,0 +1,165 @@
+<%inc
+#include "../db/stats.h"
+#include "../db/exercises.h"
+#include <stdio.h>
+#include <string.h>
+#include <string>
+#include <vector>
+%>
+<%view header %>
+<h1>Progress</h1>
+
+<section aria-labelledby="pb-title">
+  <h2 id="pb-title">Personal bests</h2>
+  <%c++ std::vector<PersonalBest> bests = @@.get<std::vector<PersonalBest>>("bests"); %>
+  <%c++ if (bests.empty()) { %>
+    <p>Nothing to show yet. <a href="/workouts">Log a workout</a> first.</p>
+  <%c++ } else { %>
+  <table>
+    <caption>Heaviest weight logged per exercise</caption>
+    <thead>
+      <tr><th scope="col">Exercise</th><th scope="col">Best (kg)</th></tr>
+    </thead>
+    <tbody>
+    <%c++
+      for (size_t i = 0; i < bests.size(); i++) {
+        char wbuf[32];
+        snprintf(wbuf, sizeof(wbuf), "%g", bests[i].weight);
+    %>
+      <tr><td>{% bests[i].exercise %}</td><td>{% wbuf %}</td></tr>
+    <%c++ } %>
+    </tbody>
+  </table>
+  <%c++ } %>
+</section>
+
+<section class="card" aria-labelledby="trend-title">
+  <h2 id="trend-title">Strength over time</h2>
+  <form method="get" action="/progress" class="form-row">
+    <div>
+      <label for="ex">Exercise</label>
+      <select id="ex" name="exercise">
+      <%c++
+        std::vector<Exercise> exs = @@.get<std::vector<Exercise>>("exercises");
+        int sel = @@.get<int>("selected");
+        for (size_t i = 0; i < exs.size(); i++) {
+      %>
+        <option value="{% exs[i].id %}"<%c++ if (exs[i].id == sel) { %> selected<%c++ } %>>{% exs[i].name %}</option>
+      <%c++ } %>
+      </select>
+    </div>
+    <button type="submit">Show</button>
+  </form>
+
+  <%c++
+    std::vector<TrendPoint> pts = @@.get<std::vector<TrendPoint>>("trend");
+    if (pts.empty()) {
+  %>
+    <p>No data for this exercise yet.</p>
+  <%c++ } else {
+      size_t n = pts.size();
+
+      /* ---- fit the y axis to the data with round tick values ---- */
+      double lo = pts[0].weight, hi = pts[0].weight;
+      for (size_t i = 1; i < n; i++) {
+        if (pts[i].weight < lo) lo = pts[i].weight;
+        if (pts[i].weight > hi) hi = pts[i].weight;
+      }
+      if (hi - lo < 1) { lo -= 5; hi += 5; }
+      double span = hi - lo;
+      const double steps[] = {1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200, 500};
+      double step = 500;
+      for (size_t k = 0; k < sizeof(steps) / sizeof(steps[0]); k++)
+        if (span / steps[k] <= 5) { step = steps[k]; break; }
+      double ymin = (double)((long)(lo / step)) * step;
+      if (ymin > lo) ymin -= step;
+      if (ymin < 0) ymin = 0;
+      double ymax = ymin;
+      while (ymax < hi) ymax += step;
+      if (ymax <= ymin) ymax = ymin + step;
+
+      /* ---- plot area inside a 720 x 320 viewBox ---- */
+      const double L = 56, R = 700, T = 20, B = 270;
+      const double X0 = L + 24, X1 = R - 24;
+
+      std::string line, area;
+      char buf[48];
+      for (size_t i = 0; i < n; i++) {
+        double x = (n == 1) ? (L + R) / 2 : X0 + (X1 - X0) * i / (n - 1);
+        double y = B - (B - T) * (pts[i].weight - ymin) / (ymax - ymin);
+        snprintf(buf, sizeof(buf), "%.1f,%.1f ", x, y);
+        line += buf;
+      }
+      double xfirst = (n == 1) ? (L + R) / 2 : X0;
+      double xlast  = (n == 1) ? (L + R) / 2 : X1;
+      snprintf(buf, sizeof(buf), "%.1f,%.1f ", xfirst, B);
+      area = std::string(buf) + line;
+      snprintf(buf, sizeof(buf), "%.1f,%.1f", xlast, B);
+      area += buf;
+
+      /* ---- summary text ---- */
+      char summary[96];
+      double change = pts[n - 1].weight - pts[0].weight;
+      if (n == 1)
+        snprintf(summary, sizeof(summary), "%g kg (one week logged so far)", pts[0].weight);
+      else
+        snprintf(summary, sizeof(summary), "%g kg to %g kg (%s%g kg)",
+                 pts[0].weight, pts[n - 1].weight, change >= 0 ? "+" : "", change);
+
+      size_t stride = (n + 7) / 8;      /* at most about 8 x labels */
+  %>
+  <p class="chart-summary">Best weight: <strong>{% summary %}</strong></p>
+
+  <svg class="chart" viewBox="0 0 720 320" role="img" aria-labelledby="chart-title">
+    <title id="chart-title">Best weight per week for the selected exercise</title>
+    <defs>
+      <linearGradient id="area-fill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#1295FD" stop-opacity="0.35"/>
+        <stop offset="1" stop-color="#1295FD" stop-opacity="0.03"/>
+      </linearGradient>
+    </defs>
+
+    <%c++
+      for (double t = ymin; t <= ymax + 0.0001; t += step) {
+        double gy = B - (B - T) * (t - ymin) / (ymax - ymin);
+        char gys[16], ty[16], tl[16];
+        snprintf(gys, sizeof(gys), "%.1f", gy);
+        snprintf(ty, sizeof(ty), "%.1f", gy + 4);
+        snprintf(tl, sizeof(tl), "%g", t);
+    %>
+    <line class="grid" x1="56" y1="{% gys %}" x2="700" y2="{% gys %}"/>
+    <text class="tick" x="48" y="{% ty %}" text-anchor="end">{% tl %}</text>
+    <%c++ } %>
+
+    <text class="unit" x="56" y="12">kg</text>
+    <line class="axis" x1="56" y1="270" x2="700" y2="270"/>
+
+    <%c++ if (n > 1) { %>
+    <polygon fill="url(#area-fill)" points="{% area %}"/>
+    <polyline class="line" points="{% line %}"/>
+    <%c++ } %>
+
+    <%c++
+      for (size_t i = 0; i < n; i++) {
+        double x = (n == 1) ? (L + R) / 2 : X0 + (X1 - X0) * i / (n - 1);
+        double y = B - (B - T) * (pts[i].weight - ymin) / (ymax - ymin);
+        char cx[16], cy[16], vy[16], val[16], wk[16];
+        snprintf(cx, sizeof(cx), "%.1f", x);
+        snprintf(cy, sizeof(cy), "%.1f", y);
+        snprintf(vy, sizeof(vy), "%.1f", y - 10);
+        snprintf(val, sizeof(val), "%g", pts[i].weight);
+        /* "2026-W49" -> "W49" */
+        snprintf(wk, sizeof(wk), "%s", strlen(pts[i].week) > 5 ? pts[i].week + 5 : pts[i].week);
+        bool show_val = (n <= 12) || (i == n - 1);
+        bool show_wk  = ((n - 1 - i) % stride == 0);
+    %>
+    <circle class="dot" cx="{% cx %}" cy="{% cy %}" r="5"/>
+    <%c++ if (show_val) { %><text class="val" x="{% cx %}" y="{% vy %}" text-anchor="middle">{% val %}</text><%c++ } %>
+    <%c++ if (show_wk) { %><text class="tick" x="{% cx %}" y="292" text-anchor="middle">{% wk %}</text><%c++ } %>
+    <%c++ } %>
+
+    <text class="unit" x="700" y="312" text-anchor="end">Week of year</text>
+  </svg>
+  <%c++ } %>
+</section>
+<%view footer %>

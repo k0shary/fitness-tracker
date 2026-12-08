@@ -24,7 +24,26 @@ h1 { font-weight: 300; }
   grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
   gap: 1rem;
 }
-
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 0.5rem;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+.chart text { font-family: "Inter", sans-serif; fill: #111; }
+.chart .tick { font-size: 12px; fill: #444; }
+.chart .unit { font-size: 12px; fill: #444; }
+.chart .val  { font-size: 13px; font-weight: 600;
+               stroke: #fff; stroke-width: 3px; paint-order: stroke; }
+.chart .grid { stroke: #e2e2e2; stroke-width: 1; }
+.chart .axis { stroke: #555; stroke-width: 1.5; }
+.chart .line { fill: none; stroke: #0B5CAD; stroke-width: 3;
+               stroke-linejoin: round; stroke-linecap: round; }
+.chart .dot  { fill: #fff; stroke: #0B5CAD; stroke-width: 3; }
+.chart-summary { margin: 0.75rem 0 0; }
 .card {
   padding: 0 1rem 0.5rem;
   background: linear-gradient(to bottom, #FFFFFF, #E7E6E4, #D7F4F5);
@@ -32,6 +51,8 @@ h1 { font-weight: 300; }
   border-bottom-color: #F7F7F6;
   border-radius: 4px;
 }
+
+
 .card h2 { font-size: 20px; font-weight: 300; }
 .card a { color: #0B5CAD; }
 
@@ -42,9 +63,13 @@ h1 { font-weight: 300; }
   border-radius: 10px;
   font-size: 12px;
 }
+
 .stat { font-size: 2rem; font-weight: 300; margin: 0.25rem 0 0.75rem; }
+
+progress { width: 100%; min-width: 8rem; height: 1rem; }
+
 .form-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
-label { display: block; font-size: 14px; }
+label { display: block; font-size: 14px; padding-bottom: 5px; }
 input, select { padding: 5px; }
 
 button {

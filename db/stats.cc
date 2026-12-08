@@ -48,3 +48,86 @@ int stats_get(int user_id, Stats *out)
     sqlite3_finalize(st);
     return 0;
 }
+
+int stats_personal_bests(int user_id, PersonalBest *out, int max)
+{
+    sqlite3_stmt *st;
+    int n = 0;
+
+    if (sqlite3_prepare_v2(db_handle(),
+            "SELECT e.id, e.name, MAX(s.weight_kg) "
+            "FROM workout_sets s "
+            "JOIN workouts w ON w.id = s.workout_id "
+            "JOIN exercises e ON e.id = s.exercise_id "
+            "WHERE w.user_id = ? "
+            "GROUP BY e.id ORDER BY MAX(s.weight_kg) DESC",
+            -1, &st, nullptr) != SQLITE_OK)
+        return 0;
+    sqlite3_bind_int(st, 1, user_id);
+    while (n < max && sqlite3_step(st) == SQLITE_ROW) {
+        out[n].exercise_id = sqlite3_column_int(st, 0);
+        strncpy(out[n].exercise, (const char *)sqlite3_column_text(st, 1),
+                sizeof(out[n].exercise) - 1);
+        out[n].exercise[sizeof(out[n].exercise) - 1] = '\0';
+        out[n].weight = sqlite3_column_double(st, 2);
+        n++;
+    }
+    sqlite3_finalize(st);
+    return n;
+}
+
+int stats_weekly_volume(int user_id, WeeklyVolume *out, int max)
+{
+    sqlite3_stmt *st;
+    int n = 0;
+
+    if (sqlite3_prepare_v2(db_handle(),
+            "SELECT strftime('%Y-W%W', w.workout_date) AS wk, "
+            "       SUM(s.reps * s.weight_kg) "
+            "FROM workout_sets s "
+            "JOIN workouts w ON w.id = s.workout_id "
+            "WHERE w.user_id = ? "
+            "GROUP BY wk ORDER BY wk DESC LIMIT ?",
+            -1, &st, nullptr) != SQLITE_OK)
+        return 0;
+    sqlite3_bind_int(st, 1, user_id);
+    sqlite3_bind_int(st, 2, max);
+    while (n < max && sqlite3_step(st) == SQLITE_ROW) {
+        strncpy(out[n].week, (const char *)sqlite3_column_text(st, 0),
+                sizeof(out[n].week) - 1);
+        out[n].week[sizeof(out[n].week) - 1] = '\0';
+        out[n].volume = sqlite3_column_double(st, 1);
+        n++;
+    }
+    sqlite3_finalize(st);
+    return n;
+}
+int stats_exercise_trend(int user_id, int exercise_id, TrendPoint *out, int max)
+{
+    sqlite3_stmt *st;
+    int n = 0;
+
+    if (sqlite3_prepare_v2(db_handle(),
+            "SELECT wk, best FROM ("
+            "  SELECT strftime('%Y-W%W', w.workout_date) AS wk, "
+            "         MAX(s.weight_kg) AS best "
+            "  FROM workout_sets s "
+            "  JOIN workouts w ON w.id = s.workout_id "
+            "  WHERE w.user_id = ? AND s.exercise_id = ? "
+            "  GROUP BY wk ORDER BY wk DESC LIMIT ?) "
+            "ORDER BY wk ASC",
+            -1, &st, nullptr) != SQLITE_OK)
+        return 0;
+    sqlite3_bind_int(st, 1, user_id);
+    sqlite3_bind_int(st, 2, exercise_id);
+    sqlite3_bind_int(st, 3, max);
+    while (n < max && sqlite3_step(st) == SQLITE_ROW) {
+        strncpy(out[n].week, (const char *)sqlite3_column_text(st, 0),
+                sizeof(out[n].week) - 1);
+        out[n].week[sizeof(out[n].week) - 1] = '\0';
+        out[n].weight = sqlite3_column_double(st, 1);
+        n++;
+    }
+    sqlite3_finalize(st);
+    return n;
+}
