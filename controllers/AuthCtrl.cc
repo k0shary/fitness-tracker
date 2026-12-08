@@ -1,5 +1,8 @@
 #include "AuthCtrl.h"
+#include <string>
+#include "../db/workouts.h"
 #include "../db/users.h"
+#include "../db/stats.h"
 #include <drogon/HttpRequest.h>
 #include <drogon/HttpResponse.h>
 #include <drogon/HttpViewData.h>
@@ -69,7 +72,21 @@ void AuthCtrl::logout(const HttpRequestPtr &req, Callback &&cb){
     cb(HttpResponse::newRedirectionResponse("/"));
 }
 
-void AuthCtrl::dashboard(const HttpRequestPtr &req, Callback &&cb){
-    cb(render("dashboard", ""));
-}
+void AuthCtrl::dashboard(const HttpRequestPtr &req, Callback &&cb)
+{
+    int user_id = req->session()->get<int>("user_id");
+    WorkoutRow rows[5];
+    int n = workout_list(user_id, rows, 5);
+    Stats stats;
+    stats_get(user_id, &stats);
+    char username[64];
+    user_username(user_id, username, sizeof(username));
 
+    HttpViewData data;
+    data.insert("rows", std::vector<WorkoutRow>(rows, rows + n));
+    data.insert("total_sets", std::to_string(stats.total_sets));
+    data.insert("workouts_week", std::to_string(stats.workouts_week));
+    data.insert("username", std::string(username));
+    data.insert("last_date", std::string(stats.last_date));
+    cb(HttpResponse::newHttpViewResponse("dashboard", data));
+}

@@ -46,3 +46,27 @@ int user_find(const char *email, int *id, char *hash, int hash_size)
     sqlite3_finalize(st);
     return found;
 }
+
+int user_username(int id, char *out, int out_size)
+{
+    sqlite3_stmt *st;
+    int found = 0;
+
+    out[0] = '\0';
+    if (sqlite3_prepare_v2(db_handle(),
+            "SELECT username FROM users WHERE id = ?",
+            -1, &st, nullptr) != SQLITE_OK)
+        return 0;
+
+    sqlite3_bind_int(st, 1, id);
+    if (sqlite3_step(st) == SQLITE_ROW) {
+        const unsigned char *u = sqlite3_column_text(st, 0);
+        if (u != nullptr) {
+            strncpy(out, (const char *)u, out_size - 1);
+            out[out_size - 1] = '\0';
+            found = 1;
+        }
+    }
+    sqlite3_finalize(st);
+    return found;
+}

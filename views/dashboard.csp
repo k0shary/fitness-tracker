@@ -1,16 +1,62 @@
+<%inc
+#include "../db/workouts.h"
+#include <stdio.h>
+#include <string>
+#include <vector>
+%>
 <%view header %>
 <h1>Dashboard</h1>
-<p>Welcome back. What are we lifting today?</p>
+<h1>Welcome, [[username]]</h1>
+<p>What exercises are we logging today?</p>
+
 <div class="grid">
   <article class="card">
-    <h2>Log sets</h2>
-    <p>Record today's workout.</p>
-    <p><a href="/workouts">Open workouts</a></p>
+    <h2>Total sets</h2>
+    <p class="stat">[[total_sets]]</p>
   </article>
   <article class="card">
-    <h2>Exercises</h2>
-    <p>Browse the catalogue by muscle group.</p>
-    <p><a href="/exercises">Open exercises</a></p>
+    <h2>Workouts, last 7 days</h2>
+    <p class="stat">[[workouts_week]]</p>
+  </article>
+  <article class="card">
+    <h2>Last workout</h2>
+    <%c++ std::string last = @@.get<std::string>("last_date"); %>
+    <p class="stat"><%c++ if (last.empty()) { %>None yet<%c++ } else { %>[[last_date]]<%c++ } %></p>
   </article>
 </div>
+
+<section aria-labelledby="recent-title">
+  <h2 id="recent-title">Recent sets</h2>
+  <table>
+    <caption>Your five most recent entries</caption>
+    <thead>
+      <tr>
+        <th scope="col">Date</th>
+        <th scope="col">Exercise</th>
+        <th scope="col">Sets</th>
+        <th scope="col">Reps</th>
+        <th scope="col">Weight (kg)</th>
+      </tr>
+    </thead>
+    <tbody>
+    <%c++
+      std::vector<WorkoutRow> rows = @@.get<std::vector<WorkoutRow>>("rows");
+      for (size_t i = 0; i < rows.size(); i++) {
+        char wbuf[32];
+        snprintf(wbuf, sizeof(wbuf), "%g", rows[i].weight);
+    %>
+      <tr>
+        <td>{% rows[i].date %}</td>
+        <td>{% rows[i].exercise %}</td>
+        <td>{% rows[i].sets %}</td>
+        <td>{% rows[i].reps %}</td>
+        <td>{% wbuf %}</td>
+      </tr>
+    <%c++ } %>
+    </tbody>
+  </table>
+  <%c++ if (rows.empty()) { %><p>No sets logged yet. <a href="/workouts">Log your first workout</a>.</p><%c++ } %>
+</section>
+
+<p><a href="/workouts">Log sets</a> · <a href="/exercises">Browse exercises</a></p>
 <%view footer %>
