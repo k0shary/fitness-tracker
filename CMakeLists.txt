@@ -76,8 +76,11 @@ target_sources(${PROJECT_NAME}
                ${PLUGIN_SRC}
                ${MODEL_SRC}
                ${DB_SRC})
+set(UI_DIR_PATH "${CMAKE_SOURCE_DIR}/ui" CACHE PATH
+    "Directory served as document root")
+
 target_compile_definitions(${PROJECT_NAME} PRIVATE
-    UI_DIR="${CMAKE_SOURCE_DIR}/ui")
+    UI_DIR="${UI_DIR_PATH}")
 # ##############################################################################
 # uncomment the following line for dynamically loading views
 # set_property(TARGET ${PROJECT_NAME} PROPERTY ENABLE_EXPORTS ON)

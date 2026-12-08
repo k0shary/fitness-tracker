@@ -53,8 +53,11 @@ void WorkoutCtrl::add(const HttpRequestPtr &req, Callback &&cb)
 void WorkoutCtrl::remove(const HttpRequestPtr &req, Callback &&cb)
 {
     int user_id = req->session()->get<int>("user_id");
-    int set_id = atoi(req->getParameter("set_id").c_str());
+    std::string date = req->getParameter("date");
+    int exercise_id = atoi(req->getParameter("exercise_id").c_str());
+    int reps = atoi(req->getParameter("reps").c_str());
+    double weight = atof(req->getParameter("weight").c_str());
 
-    workout_delete_set(user_id, set_id);
+    workout_delete_group(user_id, date.c_str(), exercise_id, reps, weight);
     cb(HttpResponse::newRedirectionResponse("/workouts"));
 }

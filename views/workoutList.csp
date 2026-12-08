@@ -1,5 +1,6 @@
 <%inc
 #include "../db/exercises.h"
+#include "../db/workouts.h"
 #include <vector>
 %>
 
@@ -31,14 +32,55 @@
     </div>
     <div>
       <label for="reps">Reps</label>
-      <input id="reps" name="reps" type="number" min="1" required>
+      <input id="reps" name="reps" type="number" min="1" max="1000" required>
     </div>
     <div>
       <label for="weight">Weight (kg)</label>
-      <input id="weight" name="weight" type="number" min="0" step="0.5" required>
+      <input id="weight" name="weight" type="number" min="0" max="1000" step="0.5" required>
     </div>
     <button type="submit">Add</button>
   </form>
+</section>
+
+<section aria-labelledby="history-title">
+  <h2 id="history-title">History</h2>
+<table>
+  <caption>Your logged sets</caption>
+  <thead>
+    <tr>
+      <th scope="col">Date</th>
+      <th scope="col">Exercise</th>
+      <th scope="col">Sets</th>
+      <th scope="col">Reps</th>
+      <th scope="col">Weight (kg)</th>
+      <th scope="col">Action</th>
+    </tr>
+  </thead>
+  <tbody>
+  <%c++
+    std::vector<WorkoutRow> rows = @@.get<std::vector<WorkoutRow>>("rows");
+    for (size_t i = 0; i < rows.size(); i++) {
+  %>
+    <tr>
+      <td>{% rows[i].date %}</td>
+      <td>{% rows[i].exercise %}</td>
+      <td>{% rows[i].sets %}</td>
+      <td>{% rows[i].reps %}</td>
+      <td>{% rows[i].weight %}</td>
+      <td>
+        <form method="post" action="/workouts/delete">
+          <input type="hidden" name="date" value="{% rows[i].date %}">
+          <input type="hidden" name="exercise_id" value="{% rows[i].exercise_id %}">
+          <input type="hidden" name="reps" value="{% rows[i].reps %}">
+          <input type="hidden" name="weight" value="{% rows[i].weight %}">
+          <button class="danger" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+  <%c++ } %>
+  </tbody>
+</table>
+  <%c++ if (rows.empty()) { %><p>No sets logged yet.</p><%c++ } %>
 </section>
 
 <%view footer %>

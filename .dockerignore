@@ -1,0 +1,6 @@
+build/
+.git/
+*.db
+uploads/
+CMakeCache.txt
+CMakeFiles/
