@@ -43,7 +43,9 @@ void WorkoutCtrl::add(const HttpRequestPtr &req, Callback &&cb)
     if (sets < 1) sets = 1;
     if (sets > 20) sets = 20;
 
-    if (date.size() == 10 && exercise_id > 0 && reps > 0 && weight >= 0) {
+    if (date.size() == 10 && exercise_id > 0 && 
+            reps > 0 && reps <= 1000
+            && weight >= 0 && weight <= 1000) {
         for (int i = 0; i < sets; i++)
             workout_add_set(user_id, date.c_str(), exercise_id, reps, weight);
     }
