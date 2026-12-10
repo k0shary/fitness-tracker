@@ -1,16 +1,16 @@
-#ifndef EXERCISECTRL_H
-#define EXERCISECTRL_H
+#ifndef EXERCISESCTRL_H
+#define EXERCISESCTRL_H
 
+#include <drogon/drogon.h>
+#include <drogon/utils/coroutine.h>
 #include <drogon/HttpController.h>
-#include <functional>
-using namespace drogon;
 
-typedef std::function<void(const HttpResponsePtr &)> Callback;
+using namespace drogon;
 
 class ExerciseCtrl : public HttpController<ExerciseCtrl>
 {
 public:
-    void list(const HttpRequestPtr &req, Callback &&cb);
+    Task<HttpResponsePtr> list(HttpRequestPtr req);
 
     METHOD_LIST_BEGIN
     ADD_METHOD_TO(ExerciseCtrl::list, "/exercises", Get, "AuthFilter");

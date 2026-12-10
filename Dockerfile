@@ -1,7 +1,8 @@
-# ---------- build stage ----------
+#build stage
 FROM ubuntu:24.04 AS build
 
 ARG DROGON_VERSION=v1.9.11
+ARG SERVICE=fitness-web
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -30,16 +31,18 @@ RUN cmake -S . -B /tmp/build \
     -DCMAKE_BUILD_TYPE=Release \
     -DUI_DIR_PATH=/app/ui \
     && cmake --build /tmp/build \
-        --target fitness-web -j"$(nproc)"
+        --target ${SERVICE} -j"$(nproc)"
 
 #runtime stage
 FROM ubuntu:24.04
+
+ARG SERVICE=fitness-web
 
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libjsoncpp25 libssl3t64 libsodium23 \
-    libsqlite3-0 zlib1g libuuid1 \
+    libsqlite3-0 zlib1g libuuid1 curl \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --system --create-home app \
     && mkdir -p /app /data \
@@ -47,13 +50,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-COPY --from=build /tmp/build/fitness-web /app/fitness-web
+COPY --from=build /tmp/build/${SERVICE} /app/service
 COPY ui /app/ui
 
 ENV DB_PATH=/data/fitness.db
 
 USER app
 
-EXPOSE 8080
-
-CMD ["/app/fitness-web"]
+CMD ["/app/service"]

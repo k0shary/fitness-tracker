@@ -1,16 +1,21 @@
 #include "ExercisesCtrl.h"
-#include "../db/exercises.h"
+#include "../clients/catalogue_client.h"
 #include <vector>
 
-void ExerciseCtrl::list(const HttpRequestPtr &req, Callback &&cb)
+Task<HttpResponsePtr> ExerciseCtrl::list(HttpRequestPtr req)
 {
-    //retreive from db
-    
-    struct Exercise rows[100];
-    int n = exercise_list(rows, 100);
+    std::vector<Exercise> v;
 
-    std::vector<Exercise> v(rows, rows + n);
+    if (co_await catalogue_list(v) != 0) {
+        auto resp = HttpResponse::newHttpResponse();
+        resp->setStatusCode(k503ServiceUnavailable);
+        resp->setBody("The exercise catalogue is temporarily unavailable.");
+        co_return resp;
+    }
+
     HttpViewData data;
+    data.insert("title", std::string("Exercises"));
     data.insert("exercises", v);
-    cb(HttpResponse::newHttpViewResponse("exerciseList", data));
+
+    co_return HttpResponse::newHttpViewResponse("exerciseList", data);
 }
