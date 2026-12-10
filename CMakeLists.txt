@@ -88,3 +88,10 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
 # ##############################################################################
 
 add_subdirectory(test)
+
+add_executable(catalogue
+    services/catalogue/main.cc
+    services/catalogue/CatalogueCtrl.cc
+    db/db.cc
+    db/exercises.cc)
+target_link_libraries(catalogue PRIVATE Drogon::Drogon sqlite3)
