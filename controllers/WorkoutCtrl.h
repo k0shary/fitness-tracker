@@ -2,6 +2,9 @@
 #define WORKOUTCTRL_H
 
 #include <drogon/HttpController.h>
+#include <drogon/HttpRequest.h>
+#include <drogon/HttpResponse.h>
+#include <drogon/utils/coroutine.h>
 #include <functional>
 using namespace drogon;
 
@@ -10,7 +13,7 @@ typedef std::function<void(const HttpResponsePtr &)> Callback;
 class WorkoutCtrl : public HttpController<WorkoutCtrl>
 {
 public:
-    void list(const HttpRequestPtr &req, Callback &&cb);
+    Task<HttpResponsePtr> list(HttpRequestPtr req);
     void add(const HttpRequestPtr &req, Callback &&cb);
     void remove(const HttpRequestPtr &req, Callback &&cb);
 

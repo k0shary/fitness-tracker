@@ -88,5 +88,6 @@ void AuthCtrl::dashboard(const HttpRequestPtr &req, Callback &&cb)
     data.insert("workouts_week", std::to_string(stats.workouts_week));
     data.insert("username", std::string(username));
     data.insert("last_date", std::string(stats.last_date));
+    data.insert("notice", std::string());
     cb(HttpResponse::newHttpViewResponse("dashboard", data));
 }

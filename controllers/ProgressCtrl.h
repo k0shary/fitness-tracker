@@ -3,6 +3,7 @@
 
 #include <drogon/HttpController.h>
 #include <functional>
+#include "../clients/catalogue_client.h"
 using namespace drogon;
 
 typedef std::function<void(const HttpResponsePtr &)> Callback;
@@ -10,7 +11,7 @@ typedef std::function<void(const HttpResponsePtr &)> Callback;
 class ProgressCtrl : public HttpController<ProgressCtrl>
 {
 public:
-    void show(const HttpRequestPtr &req, Callback &&cb);
+    Task<HttpResponsePtr> show(HttpRequestPtr req);
 
     METHOD_LIST_BEGIN
     ADD_METHOD_TO(ProgressCtrl::show, "/progress", Get, "AuthFilter");

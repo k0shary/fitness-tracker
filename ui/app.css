@@ -65,7 +65,7 @@ h1 { font-weight: 300; }
 }
 
 .stat { font-size: 2rem; font-weight: 300; margin: 0.25rem 0 0.75rem; }
-
+.notice { padding: .5rem 1rem; background: #fff; border: 2px solid #111; border-radius: 4px; }
 progress { width: 100%; min-width: 8rem; height: 1rem; }
 
 .form-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }

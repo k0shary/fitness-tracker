@@ -9,6 +9,11 @@
 <body>
   <header>
     <nav aria-label="Main">
+    <%c++ std::string notice = @@.get<std::string>("notice");
+      if (!notice.empty()) { %>
+  <p role="alert" class="notice">[[notice]]</p>
+<%c++ } %>
+
       <a href="/dashboard">Dashboard</a>
       <a href="/exercises">Exercises</a>
       <a href="/workouts">Workouts</a>

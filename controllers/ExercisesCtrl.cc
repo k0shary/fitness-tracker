@@ -16,6 +16,6 @@ Task<HttpResponsePtr> ExerciseCtrl::list(HttpRequestPtr req)
     HttpViewData data;
     data.insert("title", std::string("Exercises"));
     data.insert("exercises", v);
-
+    data.insert("notice", std::string());
     co_return HttpResponse::newHttpViewResponse("exerciseList", data);
 }
