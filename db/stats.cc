@@ -55,10 +55,9 @@ int stats_personal_bests(int user_id, PersonalBest *out, int max)
     int n = 0;
 
     if (sqlite3_prepare_v2(db_handle(),
-            "SELECT e.id, e.name, MAX(s.weight_kg) "
+            "SELECT s.exercise_id, MAX(s.exercise_name), MAX(s.weight_kg) "
             "FROM workout_sets s "
             "JOIN workouts w ON w.id = s.workout_id "
-            "JOIN exercises e ON e.id = s.exercise_id "
             "WHERE w.user_id = ? "
             "GROUP BY e.id ORDER BY MAX(s.weight_kg) DESC",
             -1, &st, nullptr) != SQLITE_OK)

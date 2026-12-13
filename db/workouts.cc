@@ -2,6 +2,8 @@
 #include "db.h"
 #include <string.h>
 
+//find existing workouts for a specific user and date
+//if none exists create one
 static int find_or_create_workout(int user_id, const char *date)
 {
     sqlite3_stmt *st;
@@ -31,7 +33,7 @@ static int find_or_create_workout(int user_id, const char *date)
     return id;
 }
 
-int workout_add_set(int user_id, const char *date, int exercise_id,
+int workout_add_set(int user_id, const char *date, int exercise_id, const char *exercise_name,
                     int reps, double weight)
 {
     sqlite3_stmt *st;
@@ -41,13 +43,14 @@ int workout_add_set(int user_id, const char *date, int exercise_id,
     if (workout_id < 0)
         return -1;
     if (sqlite3_prepare_v2(db_handle(),
-            "INSERT INTO workout_sets (workout_id, exercise_id, reps, weight_kg) "
-            "VALUES (?, ?, ?, ?)", -1, &st, nullptr) != SQLITE_OK)
+            "INSERT INTO workout_sets (workout_id, exercise_id, exercise_name, reps, weight_kg) "
+            "VALUES (?, ?, ?, ?, ?)", -1, &st, nullptr) != SQLITE_OK)
         return -1;
     sqlite3_bind_int(st, 1, workout_id);
     sqlite3_bind_int(st, 2, exercise_id);
-    sqlite3_bind_int(st, 3, reps);
-    sqlite3_bind_double(st, 4, weight);
+    sqlite3_bind_text(st, 3, exercise_name, -1, SQLITE_STATIC);
+    sqlite3_bind_int(st, 4, reps);
+    sqlite3_bind_double(st, 5, weight);
     rc = sqlite3_step(st);
     sqlite3_finalize(st);
     return (rc == SQLITE_DONE) ? 0 : -1;
@@ -62,9 +65,8 @@ int workout_list(int user_id, WorkoutRow *out, int max)
             "SELECT COUNT(*), w.workout_date, e.id, e.name, s.reps, s.weight_kg "
             "FROM workout_sets s "
             "JOIN workouts w ON w.id = s.workout_id "
-            "JOIN exercises e ON e.id = s.exercise_id "
             "WHERE w.user_id = ? "
-            "GROUP BY w.workout_date, e.id, s.reps, s.weight_kg "
+            "GROUP BY w.workout_date, s.exercise_id, s.reps, s.weight_kg "
             "ORDER BY w.workout_date DESC, MAX(s.id) DESC",
             -1, &st, nullptr) != SQLITE_OK)
         return 0;
