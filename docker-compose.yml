@@ -24,6 +24,18 @@ services:
       timeout: 3s
       retries: 10
 
+  tracking:
+    build: { context: ., args: { SERVICE: tracking } }
+    environment: { DB_PATH: /data/tracking.db }
+    volumes: [trackingdata:/data]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8083/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
 volumes:
   webdata:
   cataloguedata:
+  trackingdata:

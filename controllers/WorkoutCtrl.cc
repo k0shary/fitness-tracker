@@ -50,7 +50,7 @@ void WorkoutCtrl::add(const HttpRequestPtr &req, Callback &&cb)
             reps > 0 && reps <= 1000
             && weight >= 0 && weight <= 1000) {
         for (int i = 0; i < sets; i++)
-            workout_add_set(user_id, date.c_str(), exercise_id, reps, weight);
+            workout_add_set(user_id, date.c_str(), exercise_id, "unknown", reps, weight);
     }
     cb(HttpResponse::newRedirectionResponse("/workouts"));
 }

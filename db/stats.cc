@@ -1,6 +1,9 @@
 #include "stats.h"
 #include "db.h"
+#include <cstdio>
+#include <sqlite3.h>
 #include <string.h>
+#include <stdio.h>
 
 ///runs a query with one user_id parameter that returns a single int
 static int query_int(const char *sql, int user_id)
@@ -59,9 +62,11 @@ int stats_personal_bests(int user_id, PersonalBest *out, int max)
             "FROM workout_sets s "
             "JOIN workouts w ON w.id = s.workout_id "
             "WHERE w.user_id = ? "
-            "GROUP BY e.id ORDER BY MAX(s.weight_kg) DESC",
-            -1, &st, nullptr) != SQLITE_OK)
+            "GROUP BY s.exercise_id ORDER BY MAX(s.weight_kg) DESC",
+            -1, &st, nullptr) != SQLITE_OK) {
+        fprintf(stderr, "stats_personal_bests: %s\n", sqlite3_errmsg(db_handle()));
         return 0;
+    }
     sqlite3_bind_int(st, 1, user_id);
     while (n < max && sqlite3_step(st) == SQLITE_ROW) {
         out[n].exercise_id = sqlite3_column_int(st, 0);

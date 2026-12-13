@@ -1,6 +1,8 @@
 #include "workouts.h"
 #include "db.h"
+#include <sqlite3.h>
 #include <string.h>
+#include <stdio.h>
 
 //find existing workouts for a specific user and date
 //if none exists create one
@@ -62,14 +64,17 @@ int workout_list(int user_id, WorkoutRow *out, int max)
     int n = 0;
 
     if (sqlite3_prepare_v2(db_handle(),
-            "SELECT COUNT(*), w.workout_date, e.id, e.name, s.reps, s.weight_kg "
+            "SELECT COUNT(*), w.workout_date, s.exercise_id, s.exercise_name, "
+            "       s.reps, s.weight_kg "
             "FROM workout_sets s "
             "JOIN workouts w ON w.id = s.workout_id "
             "WHERE w.user_id = ? "
             "GROUP BY w.workout_date, s.exercise_id, s.reps, s.weight_kg "
             "ORDER BY w.workout_date DESC, MAX(s.id) DESC",
-            -1, &st, nullptr) != SQLITE_OK)
+            -1, &st, nullptr) != SQLITE_OK) {
+        fprintf(stderr, "workout_list: %s\n", sqlite3_errmsg(db_handle()));
         return 0;
+    }
     sqlite3_bind_int(st, 1, user_id);
     while (n < max && sqlite3_step(st) == SQLITE_ROW) {
         out[n].sets = sqlite3_column_int(st, 0);

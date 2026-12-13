@@ -88,4 +88,17 @@ add_executable(catalogue
     services/catalogue/CatalogueCtrl.cc
     db/db.cc
     db/exercises.cc)
+
+
+add_executable(tracking
+    services/tracking/main.cc
+    services/tracking/TrackingApi.cc
+    db/db.cc
+    db/exercises.cc
+    db/workouts.cc
+    db/stats.cc)
+
+target_link_libraries(tracking PRIVATE Drogon::Drogon sqlite3)
 target_link_libraries(catalogue PRIVATE Drogon::Drogon sqlite3)
+
+
