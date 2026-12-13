@@ -2,6 +2,7 @@
 #define PROGRESSCTRL_H
 
 #include <drogon/HttpController.h>
+#include <drogon/utils/coroutine.h>
 #include <functional>
 #include "../clients/catalogue_client.h"
 using namespace drogon;

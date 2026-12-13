@@ -1,35 +1,42 @@
 #include "ProgressCtrl.h"
-#include "../db/stats.h"
-#include "../db/exercises.h"
+#include "../clients/catalogue_client.h"
+#include "../clients/tracking_client.h"
 #include <stdlib.h>
+#include <string>
 #include <vector>
 
 Task<HttpResponsePtr> ProgressCtrl::show(HttpRequestPtr req)
 {
     int user_id = req->session()->get<int>("user_id");
-    PersonalBest pb[100];
-    WeeklyVolume wv[8];
-    TrendPoint tp[52];
-    int npb = stats_personal_bests(user_id, pb, 100);
-    int nwv = stats_weekly_volume(user_id, wv, 8);
-
+    std::vector<PersonalBest> pb;
+    std::vector<WeeklyVolume> wv;
     std::vector<Exercise> ex;
-    int rc = co_await catalogue_list(ex);
+    std::vector<TrendPoint> tp;
+
+    int r1 = co_await tracking_bests(user_id, pb);
+    int r2 = co_await tracking_weekly(user_id, 8, wv);
+    int r3 = co_await catalogue_list(ex);
 
     int selected = atoi(req->getParameter("exercise").c_str());
-    if (selected <= 0 && npb > 0)
+    if (selected <= 0 && !pb.empty())
         selected = pb[0].exercise_id;
-    int ntp = (selected > 0) ? stats_exercise_trend(user_id, selected, tp, 52) : 0;
+    int r4 = 0;
+    if (selected > 0)
+        r4 = co_await tracking_trend(user_id, selected, tp);
+
+    std::string notice;
+    if (r1 != 0 || r2 != 0 || r4 != 0)
+        notice = "Progress data is temporarily unavailable.";
+    else if (r3 != 0)
+        notice = "The exercise list is temporarily unavailable.";
 
     HttpViewData data;
     data.insert("title", std::string("Progress"));
-    data.insert("notice", rc != 0
-        ? std::string("The exercise list is temporarily unavailable.")
-        : std::string());
-    data.insert("bests", std::vector<PersonalBest>(pb, pb + npb));
-    data.insert("weeks", std::vector<WeeklyVolume>(wv, wv + nwv));
+    data.insert("notice", notice);
+    data.insert("bests", pb);
+    data.insert("weeks", wv);
     data.insert("exercises", ex);
-    data.insert("trend", std::vector<TrendPoint>(tp, tp + ntp));
+    data.insert("trend", tp);
     data.insert("selected", selected);
     co_return HttpResponse::newHttpViewResponse("progress", data);
 }
