@@ -1,4 +1,5 @@
 #include "AuthCtrl.h"
+#include "../clients/tracking_client.h"
 #include <string>
 #include "../db/workouts.h"
 #include "../db/users.h"
@@ -72,22 +73,30 @@ void AuthCtrl::logout(const HttpRequestPtr &req, Callback &&cb){
     cb(HttpResponse::newRedirectionResponse("/"));
 }
 
-void AuthCtrl::dashboard(const HttpRequestPtr &req, Callback &&cb)
+
+Task<HttpResponsePtr> AuthCtrl::dashboard(HttpRequestPtr req)
 {
     int user_id = req->session()->get<int>("user_id");
-    WorkoutRow rows[5];
-    int n = workout_list(user_id, rows, 5);
-    Stats stats;
-    stats_get(user_id, &stats);
+
     char username[64];
     user_username(user_id, username, sizeof(username));
 
+    std::vector<WorkoutRow> rows;
+    Stats stats = Stats();
+
+    int r1 = co_await tracking_list(user_id, rows, 5);
+    int r2 = co_await tracking_stats(user_id, stats);
+
     HttpViewData data;
-    data.insert("rows", std::vector<WorkoutRow>(rows, rows + n));
+    data.insert("title", std::string("Dashboard"));
+    data.insert("notice", (r1 != 0 || r2 != 0)
+        ? std::string("Workout data is temporarily unavailable.")
+        : std::string());
+    data.insert("username", std::string(username));
+    data.insert("rows", rows);
     data.insert("total_sets", std::to_string(stats.total_sets));
     data.insert("workouts_week", std::to_string(stats.workouts_week));
-    data.insert("username", std::string(username));
     data.insert("last_date", std::string(stats.last_date));
-    data.insert("notice", std::string());
-    cb(HttpResponse::newHttpViewResponse("dashboard", data));
+
+    co_return HttpResponse::newHttpViewResponse("dashboard", data);
 }

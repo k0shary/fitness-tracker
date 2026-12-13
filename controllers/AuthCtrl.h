@@ -5,6 +5,7 @@
 #include <drogon/HttpRequest.h>
 #include <drogon/HttpResponse.h>
 #include <functional>
+#include <drogon/utils/coroutine.h>
 #include "../filters/AuthFilter.h"
 using namespace drogon;
 
@@ -19,7 +20,7 @@ class AuthCtrl : public HttpController<AuthCtrl>
         void registerPage(const HttpRequestPtr &req, Callback &&cb);
         void doRegister(const HttpRequestPtr &req, Callback &&cb);
         void logout(const HttpRequestPtr &req, Callback &&cb);
-        void dashboard(const HttpRequestPtr &req, Callback &&cb);
+        Task<HttpResponsePtr> dashboard(HttpRequestPtr req);
 
         METHOD_LIST_BEGIN
         ADD_METHOD_TO(AuthCtrl::loginPage,    "/",          Get);
