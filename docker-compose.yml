@@ -7,9 +7,11 @@ services:
     environment:
       DB_PATH: /data/web.db
       CATALOGUE_URL: http://catalogue:8081
+      TRACKING_URL: http://tracking:8083
     volumes: [webdata:/data]
     depends_on:
       catalogue: { condition: service_healthy }
+      tracking: { condition: service_healthy }
 
   catalogue:
     build:
@@ -25,8 +27,11 @@ services:
       retries: 10
 
   tracking:
-    build: { context: ., args: { SERVICE: tracking } }
-    environment: { DB_PATH: /data/tracking.db }
+    build:
+      context: .
+      args: { SERVICE: tracking }
+    environment:
+      DB_PATH: /data/tracking.db
     volumes: [trackingdata:/data]
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8083/health"]
