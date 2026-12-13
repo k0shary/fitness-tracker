@@ -2,20 +2,15 @@
 #define WORKOUTCTRL_H
 
 #include <drogon/HttpController.h>
-#include <drogon/HttpRequest.h>
-#include <drogon/HttpResponse.h>
 #include <drogon/utils/coroutine.h>
-#include <functional>
 using namespace drogon;
-
-typedef std::function<void(const HttpResponsePtr &)> Callback;
 
 class WorkoutCtrl : public HttpController<WorkoutCtrl>
 {
 public:
     Task<HttpResponsePtr> list(HttpRequestPtr req);
-    void add(const HttpRequestPtr &req, Callback &&cb);
-    void remove(const HttpRequestPtr &req, Callback &&cb);
+    Task<HttpResponsePtr> add(HttpRequestPtr req);
+    Task<HttpResponsePtr> remove(HttpRequestPtr req);
 
     METHOD_LIST_BEGIN
     ADD_METHOD_TO(WorkoutCtrl::list,   "/workouts",        Get,  "AuthFilter");
