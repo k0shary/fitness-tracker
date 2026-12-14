@@ -1,3 +1,4 @@
+
 cmake_minimum_required(VERSION 3.5)
 project(fitness-web CXX)
 
@@ -44,7 +45,6 @@ aux_source_directory(controllers CTL_SRC)
 aux_source_directory(filters FILTER_SRC)
 aux_source_directory(plugins PLUGIN_SRC)
 aux_source_directory(models MODEL_SRC)
-aux_source_directory(db DB_SRC)
 aux_source_directory(clients CLIENT_SRC)
 
 drogon_create_views(${PROJECT_NAME} ${CMAKE_CURRENT_SOURCE_DIR}/views
@@ -67,7 +67,8 @@ target_sources(${PROJECT_NAME}
                ${FILTER_SRC}
                ${PLUGIN_SRC}
                ${MODEL_SRC}
-               ${DB_SRC}
+               db/db.cc
+               db/users.cc
                ${CLIENT_SRC}
            )
 set(UI_DIR_PATH "${CMAKE_SOURCE_DIR}/ui" CACHE PATH
@@ -98,7 +99,11 @@ add_executable(tracking
     db/workouts.cc
     db/stats.cc)
 
+add_executable(auth
+    services/auth/main.cc
+    services/auth/AuthApi.cc
+    db/db.cc db/users.cc)
+
+target_link_libraries(auth PRIVATE Drogon::Drogon sodium sqlite3)
 target_link_libraries(tracking PRIVATE Drogon::Drogon sqlite3)
 target_link_libraries(catalogue PRIVATE Drogon::Drogon sqlite3)
-
-
