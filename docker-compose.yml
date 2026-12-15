@@ -9,7 +9,6 @@ services:
       CATALOGUE_URL: http://catalogue:8081
       AUTH_URL: http://auth:8082
       TRACKING_URL: http://tracking:8083
-    volumes: [webdata:/data]
     depends_on:
       catalogue: { condition: service_healthy }
       auth: { condition: service_healthy }
@@ -54,7 +53,6 @@ services:
     restart: unless-stopped
 
 volumes:
-  webdata:
   cataloguedata:
   trackingdata:
   authdata:

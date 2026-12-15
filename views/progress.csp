@@ -1,6 +1,6 @@
 <%inc
-#include "../db/stats.h"
-#include "../db/exercises.h"
+#include "db/stats.h"
+#include "db/exercises.h"
 #include <stdio.h>
 #include <string.h>
 #include <string>

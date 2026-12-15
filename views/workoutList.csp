@@ -1,6 +1,6 @@
 <%inc
-#include "../db/exercises.h"
-#include "../db/workouts.h"
+#include "db/exercises.h"
+#include "db/workouts.h"
 #include <vector>
 %>
 
