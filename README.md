@@ -1,8 +1,8 @@
 # Fitness Tracker (Task 2: microservices)
 
-A server-rendered web app for logging strength workouts and tracking progress.
+A server rendered web app for logging strength workouts and tracking progress.
 This is the microservices evolution of the Task 1 monolith (tag `task1`).
-Built with C++ (Drogon), SQLite, plain HTML/CSS and no client-side JavaScript.
+Built with C++ (Drogon), SQLite, plain HTML/CSS and no client side JavaScript.
 DM585 Distributed Web Application Project.
 
 ## Run
@@ -98,17 +98,17 @@ Services recover without restarting `web`.
 
 ## Repository layout
 
-| Path | Purpose |
-|---|---|
-| `main.cc`, `controllers/`, `filters/`, `views/`, `ui/` | Web gateway |
-| `clients/` | HTTP clients the gateway uses to call the services |
-| `services/auth/`, `services/catalogue/`, `services/tracking/` | One folder per service (`main.cc` plus its API controller) |
-| `db/` | SQLite modules per domain, shared as source; each service compiles only the ones it needs. The gateway uses only the data-class headers |
-| `Dockerfile`, `docker-compose.yml` | Single Dockerfile (`SERVICE` build arg) and the compose file |
+| Path                                                          | Purpose                                                                                                                                 |
+|---------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
+| `main.cc`, `controllers/`, `filters/`, `views/`, `ui/`        | Web gateway                                                                                                                             |
+| `clients/`                                                    | HTTP clients the gateway uses to call the services                                                                                      |
+| `services/auth/`, `services/catalogue/`, `services/tracking/` | One folder per service (`main.cc` plus its API controller)                                                                              |
+| `db/`                                                         | SQLite modules per domain, shared as source; each service compiles only the ones it needs. The gateway uses only the data class headers |
+| `Dockerfile`, `docker-compose.yml`                            | Single Dockerfile (`SERVICE` build arg) and the compose file                                                                            |
 
 ## Limitations
 
-- Services trust the `user_id` sent by the gateway; there is no service-to-service authentication.
+- Services trust the `user_id` sent by the gateway; there is no service to service authentication.
 - Traffic between containers is plain HTTP, including passwords sent to `auth`. TLS would be needed outside a private network.
 - Logging several sets in one request is not transactional.
 - No CSRF tokens, rate limiting or HTTPS.
