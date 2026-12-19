@@ -1,4 +1,4 @@
-# Fitness Tracker (Task 2: microservices)
+# Fitness Tracker
 
 A server rendered web app for logging strength workouts and tracking progress.
 Built with C++ (Drogon), SQLite, plain HTML/CSS and no client side JavaScript.
