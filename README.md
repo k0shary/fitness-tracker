@@ -1,9 +1,8 @@
 # Fitness Tracker (Task 2: microservices)
 
 A server rendered web app for logging strength workouts and tracking progress.
-This is the microservices evolution of the Task 1 monolith (tag `task1`).
 Built with C++ (Drogon), SQLite, plain HTML/CSS and no client side JavaScript.
-DM585 Distributed Web Application Project.
+
 
 ## Run
 
@@ -112,4 +111,4 @@ Services recover without restarting `web`.
 - Traffic between containers is plain HTTP, including passwords sent to `auth`. TLS would be needed outside a private network.
 - Logging several sets in one request is not transactional.
 - No CSRF tokens, rate limiting or HTTPS.
-- Data from Task 1 is not migrated.
+
