@@ -111,4 +111,6 @@ Services recover without restarting `web`.
 - Traffic between containers is plain HTTP, including passwords sent to `auth`. TLS would be needed outside a private network.
 - Logging several sets in one request is not transactional.
 - No CSRF tokens, rate limiting or HTTPS.
+## Demo
 
+[demo](./demo.mp4)
