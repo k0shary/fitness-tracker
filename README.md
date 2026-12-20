@@ -113,4 +113,4 @@ Services recover without restarting `web`.
 - No CSRF tokens, rate limiting or HTTPS.
 ## Demo
 
-[demo](./demo.mp4)
+[demo](./demo.webm)
