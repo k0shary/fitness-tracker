@@ -111,6 +111,7 @@ Services recover without restarting `web`.
 - Traffic between containers is plain HTTP, including passwords sent to `auth`. TLS would be needed outside a private network.
 - Logging several sets in one request is not transactional.
 - No CSRF tokens, rate limiting or HTTPS.
+
 ## Demo
 
-[demo](./demo.webm)
+https://github.com/user-attachments/assets/bc5313d3-8db3-4650-b2da-0ff40e80f1a4
